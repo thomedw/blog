@@ -124,8 +124,9 @@ topic-partition. The broker rejects any message whose sequence number isn't exac
 one greater than the last committed — duplicates return an error that the producer
 silently ignores <sup id="cite-6"><a href="#ref-6" aria-label="Jump to reference 6">[6]</a></sup>.
 
-This is transparent to application code (`enable.idempotence=true`), but the guarantee
-is scoped to a single producer session and partition. Cross-partition atomicity requires
+This is mostly transparent to application code (`enable.idempotence=true`, and enabled
+by default in recent Kafka releases), but the guarantee is scoped to producer retry
+behavior within a producer session. Cross-partition atomicity still requires
 Kafka transactions.
 
 ### 3. Redis lock + idempotency key (with TTL)
