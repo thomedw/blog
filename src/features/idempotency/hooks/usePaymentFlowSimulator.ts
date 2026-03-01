@@ -60,11 +60,19 @@ type Totals = {
   duplicateNoops: number;
 };
 
+type MetricDeltas = Pick<Totals, 'processedAmount' | 'gatewayCharges' | 'emailsSent'>;
+
 const initialTotals = (): Totals => ({
   processedAmount: 0,
   gatewayCharges: 0,
   emailsSent: 0,
   duplicateNoops: 0,
+});
+
+const initialMetricDeltas = (): MetricDeltas => ({
+  processedAmount: 0,
+  gatewayCharges: 0,
+  emailsSent: 0,
 });
 
 export function usePaymentFlowSimulator() {
@@ -77,6 +85,8 @@ export function usePaymentFlowSimulator() {
   const [stores, setStores] = useState<FlowStores>(createInitialFlowStores());
   const [attempts, setAttempts] = useState<FlowAttemptRecord[]>([]);
   const [totals, setTotals] = useState<Totals>(initialTotals());
+  const [metricDeltas, setMetricDeltas] = useState<MetricDeltas>(initialMetricDeltas());
+  const [graphPulseKey, setGraphPulseKey] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
   const [autoRetryScheduled, setAutoRetryScheduled] = useState(false);
 
@@ -119,6 +129,12 @@ export function usePaymentFlowSimulator() {
       emailsSent: prev.emailsSent + metrics.emailsSent,
       duplicateNoops: prev.duplicateNoops + metrics.duplicateNoops,
     }));
+    setMetricDeltas({
+      processedAmount: metrics.processedAmount,
+      gatewayCharges: metrics.gatewayCharges,
+      emailsSent: metrics.emailsSent,
+    });
+    setGraphPulseKey((previous) => previous + 1);
   }, []);
 
   const resetSimulation = useCallback(() => {
@@ -126,6 +142,8 @@ export function usePaymentFlowSimulator() {
     setStores(createInitialFlowStores());
     setAttempts([]);
     setTotals(initialTotals());
+    setMetricDeltas(initialMetricDeltas());
+    setGraphPulseKey(0);
     setFailOnce(createInitialFailOnceFlags());
     setAutoRetryScheduled(false);
     setIsProcessing(false);
@@ -288,6 +306,20 @@ export function usePaymentFlowSimulator() {
     !isProcessing &&
     latestAttempt?.result === 'failed';
 
+  const statusParts = [`Attempts: ${attempts.length}`];
+  if (mode === 'manual-composition') {
+    if (emailDedupPolicy === 'ttl') {
+      const ttlSeconds = Math.ceil(ttlRemainingMs / 1000);
+      statusParts.push(`TTL: ${ttlSeconds > 0 ? `${ttlSeconds}s remaining` : 'expired'}`);
+    } else {
+      statusParts.push('Email dedup: permanent');
+    }
+  }
+  if (autoRetryScheduled) {
+    statusParts.push('Auto retry scheduled');
+  }
+  const graphStatusLabel = statusParts.join(' · ');
+
   return {
     amount,
     flowKey,
@@ -297,6 +329,9 @@ export function usePaymentFlowSimulator() {
     failOnce,
     attempts,
     totals,
+    metricDeltas,
+    graphPulseKey,
+    graphStatusLabel,
     isProcessing,
     autoRetryScheduled,
     ttlRemainingMs,

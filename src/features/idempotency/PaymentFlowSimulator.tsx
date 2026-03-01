@@ -3,6 +3,7 @@ import {
   type StepStatus,
   usePaymentFlowSimulator,
 } from './hooks/usePaymentFlowSimulator';
+import PaymentFlowMetricGraph from './PaymentFlowMetricGraph';
 
 const statusColor = (status: StepStatus) => {
   if (status === 'processed') return 'var(--status-ok, #0f766e)';
@@ -28,9 +29,10 @@ export default function PaymentFlowSimulator() {
     failOnce,
     attempts,
     totals,
+    metricDeltas,
+    graphPulseKey,
+    graphStatusLabel,
     isProcessing,
-    autoRetryScheduled,
-    ttlRemainingMs,
     setNumericAmount,
     setFlowKey,
     setRandomFlowKey,
@@ -43,8 +45,6 @@ export default function PaymentFlowSimulator() {
     resetSimulation,
     canRetryManual,
   } = usePaymentFlowSimulator();
-
-  const ttlSeconds = Math.ceil(ttlRemainingMs / 1000);
 
   return (
     <section
@@ -278,45 +278,17 @@ export default function PaymentFlowSimulator() {
         </button>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gap: 8,
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+      <PaymentFlowMetricGraph
+        totals={{
+          processedAmount: totals.processedAmount,
+          gatewayCharges: totals.gatewayCharges,
+          emailsSent: totals.emailsSent,
         }}
-      >
-        <p style={{ margin: 0 }}>
-          <strong>Total processed amount:</strong> ${totals.processedAmount}
-        </p>
-        <p style={{ margin: 0 }}>
-          <strong>Gateway charges:</strong> {totals.gatewayCharges}
-        </p>
-        <p style={{ margin: 0 }}>
-          <strong>Emails sent:</strong> {totals.emailsSent}
-        </p>
-        <p style={{ margin: 0 }}>
-          <strong>Duplicate/no-op count:</strong> {totals.duplicateNoops}
-        </p>
-        <p style={{ margin: 0 }}>
-          <strong>Attempts:</strong> {attempts.length}
-        </p>
-        {mode === 'manual-composition' && emailDedupPolicy === 'ttl' && (
-          <p style={{ margin: 0 }}>
-            <strong>Email TTL:</strong> {ttlSeconds > 0 ? `${ttlSeconds}s remaining` : 'expired'}
-          </p>
-        )}
-        {mode === 'manual-composition' && emailDedupPolicy === 'permanent' && (
-          <p style={{ margin: 0 }}>
-            <strong>Email dedup:</strong> permanent
-          </p>
-        )}
-      </div>
-
-      {autoRetryScheduled && mode === 'manual-composition' && retryMode === 'auto' && (
-        <p style={{ color: 'var(--muted)', fontSize: '0.85rem', marginBottom: 0 }}>
-          Auto retry scheduled...
-        </p>
-      )}
+        metricDeltas={metricDeltas}
+        graphPulseKey={graphPulseKey}
+        graphStatusLabel={graphStatusLabel}
+        mode={mode}
+      />
 
       <div
         style={{
