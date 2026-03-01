@@ -6,6 +6,29 @@
   --accent-soft: #ffd9cc;
   --muted: #5f6b7a;
   --border: #e8ddcf;
+  --link: #0a5fb8;
+  --code-bg: #f3ece2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181c;
+    --paper: #1e2128;
+    --ink: #e8e3d9;
+    --accent: #ff8c5a;
+    --accent-soft: #3d2318;
+    --muted: #8a95a3;
+    --border: #2e333d;
+    --link: #6ab0f5;
+    --code-bg: #252830;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 10% 0%, #2a1a0e 0%, transparent 35%),
+      radial-gradient(circle at 90% 10%, #0d1a2a 0%, transparent 30%),
+      var(--bg);
+  }
 }
 
 * {
@@ -31,7 +54,7 @@ main {
 }
 
 a {
-  color: #0a5fb8;
+  color: var(--link);
 }
 
 .card {
@@ -42,7 +65,7 @@ a {
 }
 
 code {
-  background: #f3ece2;
+  background: var(--code-bg);
   border-radius: 6px;
   padding: 0.1rem 0.35rem;
 }
