@@ -9,7 +9,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <section class="card">
     <h2>Articles</h2>
     <ul>
-      <li><a href="/hello-world">Hello World</a></li>
+      <li><a href={import.meta.env.BASE_URL + 'hello-world'}>Hello World</a></li>
     </ul>
   </section>
 </BaseLayout>
