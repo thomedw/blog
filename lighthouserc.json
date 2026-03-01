@@ -1,9 +1,8 @@
 {
   "ci": {
     "collect": {
-      "url": ["http://localhost:4321/", "http://localhost:4321/hello-world"],
+      "url": ["http://localhost:4321/", "http://localhost:4321/hello-world/"],
       "startServerCommand": "npm run preview",
-      "startServerReadyPattern": "Local.*4321",
       "numberOfRuns": 1
     },
     "assert": {
