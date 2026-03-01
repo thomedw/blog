@@ -49,6 +49,9 @@ jobs:
       - name: Test accessibility
         run: npm run test:a11y
 
+      - name: Audit with Lighthouse CI
+        run: npx lhci autorun
+
       - name: Build (production)
         env:
           SITE_URL: ${{ format('https://{0}.github.io', github.repository_owner) }}
