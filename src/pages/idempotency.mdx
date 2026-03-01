@@ -1,5 +1,5 @@
 ---
-layout: ../layouts/BaseLayout.astro
+layout: ../layouts/PostLayout.astro
 title: Idempotency
 description: What idempotency means in math and software, why it does not compose automatically, and four practical strategies to achieve it.
 author: Thomas Edwin Santosa
@@ -7,8 +7,6 @@ date: 2026-03-01
 ---
 
 import IdempotencyDemo from '../features/idempotency/IdempotencyDemo';
-
-# Idempotency
 
 In distributed systems, any message can be lost, delayed, or delivered more than once.
 If a client doesn't get a response, it retries — and the server must handle that retry

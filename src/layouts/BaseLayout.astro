@@ -4,28 +4,15 @@ import '../styles.css';
 interface Props {
   title?: string;
   description?: string;
-  author?: string;
-  date?: string;
-  frontmatter?: { title?: string; description?: string; author?: string; date?: string };
+  frontmatter?: { title?: string; description?: string };
 }
 
-const { title, description, author, date, frontmatter } = Astro.props;
+const { title, description, frontmatter } = Astro.props;
 const pageTitle = title ?? frontmatter?.title ?? '';
 const pageDescription =
   description ??
   frontmatter?.description ??
   'Software engineer writing about systems, APIs, and things that are hard to explain without a demo.';
-const pageAuthor = author ?? frontmatter?.author;
-const pageDateRaw = date ?? frontmatter?.date;
-const parsedPageDate = pageDateRaw ? new Date(pageDateRaw) : undefined;
-const pageDate =
-  parsedPageDate && !Number.isNaN(parsedPageDate.getTime())
-    ? parsedPageDate.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
-    : pageDateRaw;
 const basePath = import.meta.env.BASE_URL ?? '/';
 const normalizePath = (path: string) => (path === '/' ? '/' : path.replace(/\/+$/, ''));
 const isHomePage = normalizePath(Astro.url.pathname) === normalizePath(basePath);
@@ -58,15 +45,6 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
         <nav class="top-nav" aria-label="Site">
           <a href={basePath}>← Home</a>
         </nav>
-      )}
-      {(pageAuthor || pageDate) && (
-        <p class="post-meta">
-          {pageAuthor && <span>By {pageAuthor}</span>}
-          {pageAuthor && pageDate && <span aria-hidden="true"> · </span>}
-          {pageDate && (
-            <time datetime={pageDateRaw}>{pageDate}</time>
-          )}
-        </p>
       )}
       <slot />
     </main>
