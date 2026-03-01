@@ -112,8 +112,9 @@ A three-phase pattern <sup id="cite-8"><a href="#ref-8" aria-label="Jump to refe
 1. **Acquire lock:** `SET lock:{key} owner NX EX 30` — short TTL prevents race conditions
    (two concurrent requests with the same key) and auto-releases on crash.
 2. **Execute the operation.**
-3. **Release lock and store result:** `DEL lock:{key}` then
-   `SET idempotency:{key} result EX 86400` — longer TTL for dedup.
+3. **Store result, then release lock safely:** first
+   `SET idempotency:{key} result EX 86400` (longer TTL for dedup), then release the lock
+   only if you still own it (token compare + delete via Lua).
 
 The short lock TTL handles crash recovery. The longer idempotency key TTL handles retries
 over hours or days. Risk: after the idempotency key TTL expires, a very late retry
