@@ -2,14 +2,19 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Interactive Blog">
-  <h1>Interactive Engineering Blog</h1>
-  <p>Write long-form posts with inline demos, diagrams, and social embeds.</p>
+<BaseLayout title="Thomas Edwin Santosa">
+  <header class="site-header">
+    <h1>Thomas Edwin Santosa</h1>
+    <p class="tagline">Software engineer. Writing about systems, APIs, and things that are hard to explain without a demo.</p>
+  </header>
 
-  <section class="card">
-    <h2>Articles</h2>
+  <section class="post-list">
+    <h2>Writing</h2>
     <ul>
-      <li><a href="hello-world">Hello World</a></li>
+      <li>
+        <a href="hello-world">Hello World</a>
+        <span class="date">2026-03-01</span>
+      </li>
     </ul>
   </section>
 </BaseLayout>
