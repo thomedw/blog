@@ -13,6 +13,9 @@ const pageDescription =
   description ??
   frontmatter?.description ??
   'Software engineer writing about systems, APIs, and things that are hard to explain without a demo.';
+const basePath = import.meta.env.BASE_URL ?? '/';
+const normalizePath = (path: string) => (path === '/' ? '/' : path.replace(/\/+$/, ''));
+const isHomePage = normalizePath(Astro.url.pathname) === normalizePath(basePath);
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -38,6 +41,11 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <main>
+      {!isHomePage && (
+        <nav class="top-nav" aria-label="Site">
+          <a href={basePath}>← Home</a>
+        </nav>
+      )}
       <slot />
     </main>
   </body>

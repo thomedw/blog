@@ -1,0 +1,42 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  author?: string;
+  date?: string;
+  frontmatter?: { title?: string; description?: string; author?: string; date?: string };
+}
+
+const { title, description, author, date, frontmatter } = Astro.props;
+const postTitle = title ?? frontmatter?.title ?? '';
+const postDescription = description ?? frontmatter?.description;
+const postAuthor = author ?? frontmatter?.author;
+const postDateRaw = date ?? frontmatter?.date;
+const parsedPostDate = postDateRaw ? new Date(postDateRaw) : undefined;
+const postDate =
+  parsedPostDate && !Number.isNaN(parsedPostDate.getTime())
+    ? parsedPostDate.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
+    : postDateRaw;
+---
+
+<BaseLayout title={postTitle} description={postDescription}>
+  <article>
+    <h1>{postTitle}</h1>
+    {(postAuthor || postDate) && (
+      <p class="post-meta">
+        {postAuthor && <span>By {postAuthor}</span>}
+        {postAuthor && postDate && <span aria-hidden="true"> · </span>}
+        {postDate && (
+          <time datetime={postDateRaw}>{postDate}</time>
+        )}
+      </p>
+    )}
+    <slot />
+  </article>
+</BaseLayout>

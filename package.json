@@ -8,19 +8,28 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test:a11y": "playwright test"
+    "lint": "biome check . --linter-enabled=true --formatter-enabled=false --organize-imports-enabled=false --files-ignore-unknown=true",
+    "format": "biome format . --write --files-ignore-unknown=true",
+    "format:check": "biome check . --linter-enabled=false --formatter-enabled=true --organize-imports-enabled=false --files-ignore-unknown=true",
+    "test:e2e": "playwright test tests/e2e",
+    "test:a11y": "playwright test tests/a11y.spec.ts",
+    "test:unit": "playwright test -c playwright.unit.config.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.0.8",
     "@astrojs/react": "^4.4.2",
     "@astrojs/sitemap": "^3.7.0",
     "astro": "^5.13.5",
+    "katex": "^0.16.33",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react-dom": "^19.1.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.6",
     "@axe-core/playwright": "^4.11.1",
+    "@biomejs/biome": "^1.9.4",
     "@lhci/cli": "^0.15.1",
     "@playwright/test": "^1.58.2",
     "@types/node": "^25.3.3",
