@@ -143,6 +143,8 @@ the workflow level.
 ## Try the Simulation
 
 Switch between **Database PK** and **Redis** modes to see how TTL expiry changes behavior.
+In this demo, Redis mode uses ~300ms processing and an 8s idempotency TTL to model
+a short operation with a larger deduplication window.
 
 <IdempotencyDemo client:load />
 

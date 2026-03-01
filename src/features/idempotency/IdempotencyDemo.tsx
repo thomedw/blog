@@ -82,7 +82,7 @@ export default function IdempotencyDemo() {
               changeStrategy('redis');
             }}
           />{' '}
-          Redis lock + key (5s TTL)
+          Redis lock + key (8s TTL)
         </label>
       </fieldset>
 

@@ -14,8 +14,8 @@ export type RequestOutcome = 'locked' | 'duplicate' | 'process';
 
 export type StringSetMap = Record<string, true>;
 
-export const LOCK_DURATION_MS = 1000;
-export const TTL_DURATION_MS = 5000;
+export const LOCK_DURATION_MS = 300;
+export const TTL_DURATION_MS = 8000;
 
 const fallbackUuid = () =>
   'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {

@@ -26,7 +26,7 @@ test.describe('Idempotency page E2E', () => {
     await page.goto('/idempotency');
     const simulator = simulatorSection(page);
 
-    await simulator.getByLabel('Redis lock + key (5s TTL)').check();
+    await simulator.getByLabel('Redis lock + key (8s TTL)').check();
     await simulator.getByLabel('Idempotency key').fill('redis-key-e2e');
     await simulator.getByLabel('Payment amount').fill('55');
 
@@ -39,7 +39,7 @@ test.describe('Idempotency page E2E', () => {
     await expect(simulator.locator('tbody tr').nth(1)).toContainText(/processed \(\d+s\)/);
     await expect(simulator.getByText('Total processed: $55')).toBeVisible();
 
-    await page.waitForTimeout(5600);
+    await page.waitForTimeout(8600);
     await expect(simulator.locator('tbody tr').nth(1)).toContainText('processed (expired)');
 
     await simulator.getByRole('button', { name: 'Send request' }).click();
