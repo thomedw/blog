@@ -259,21 +259,27 @@ export default function PaymentFlowSimulator() {
         </label>
       </fieldset>
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+      <div className="sim-actions sim-actions--bottom">
         <button
           type="button"
           onClick={startFlow}
           disabled={mode === 'manual-composition' && isProcessing}
+          className="sim-btn sim-btn--primary"
         >
           Start flow
         </button>
-        <button type="button" onClick={retryFlow} disabled={!canRetryManual}>
+        <button
+          type="button"
+          onClick={retryFlow}
+          disabled={!canRetryManual}
+          className="sim-btn sim-btn--secondary"
+        >
           Retry attempt
         </button>
-        <button type="button" onClick={setRandomFlowKey}>
+        <button type="button" onClick={setRandomFlowKey} className="sim-btn sim-btn--secondary">
           New key
         </button>
-        <button type="button" onClick={resetSimulation}>
+        <button type="button" onClick={resetSimulation} className="sim-btn sim-btn--secondary">
           Reset
         </button>
       </div>

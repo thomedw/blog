@@ -187,3 +187,74 @@ article > table tbody tr:last-child td {
     padding: 0.5rem 0.55rem;
   }
 }
+
+.sim-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sim-actions--top {
+  margin-top: 12px;
+}
+
+.sim-actions--bottom {
+  margin-bottom: 12px;
+}
+
+.sim-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 36px;
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, border-color
+    120ms ease, color 120ms ease;
+}
+
+.sim-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.sim-btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+}
+
+.sim-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 65%, white 35%);
+  outline-offset: 2px;
+}
+
+.sim-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.sim-btn--primary {
+  background: color-mix(in srgb, var(--accent) 65%, black 35%);
+  border-color: color-mix(in srgb, var(--accent) 50%, black 50%);
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+}
+
+.sim-btn--primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 58%, black 42%);
+}
+
+.sim-btn--secondary {
+  background: var(--paper);
+  border-color: var(--border);
+  color: var(--ink);
+}

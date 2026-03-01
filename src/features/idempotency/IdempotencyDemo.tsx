@@ -128,14 +128,14 @@ export default function IdempotencyDemo() {
         </label>
       </div>
 
-      <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" onClick={simulateRequest}>
+      <div className="sim-actions sim-actions--top">
+        <button type="button" onClick={simulateRequest} className="sim-btn sim-btn--primary">
           Send request
         </button>
-        <button type="button" onClick={setRandomKey}>
+        <button type="button" onClick={setRandomKey} className="sim-btn sim-btn--secondary">
           New key
         </button>
-        <button type="button" onClick={reset}>
+        <button type="button" onClick={reset} className="sim-btn sim-btn--secondary">
           Reset
         </button>
       </div>
