@@ -1,0 +1,176 @@
+---
+layout: ../layouts/BaseLayout.astro
+title: Idempotency
+description: What idempotency means in math and software, why it does not compose automatically, and four practical strategies to achieve it.
+---
+
+import IdempotencyDemo from '../components/IdempotencyDemo';
+
+# Idempotency
+
+In distributed systems, any message can be lost, delayed, or delivered more than once.
+If a client doesn't get a response, it retries — and the server must handle that retry
+without charging a customer twice, sending two emails, or creating duplicate records.
+The property that makes this safe is **idempotency**.
+
+## Mathematical Definition
+
+Benjamin Peirce formalized the term in 1881: an element _a_ of an algebra is
+**idempotent** if _a_ &middot; _a_ = _a_
+<sup>[1]</sup>.
+
+Applied to functions, _f_ is idempotent when _f(f(x)) = f(x)_ for all _x_.
+Familiar examples:
+
+- The identity function: _id(id(x)) = id(x)_
+- The absolute value: _|&thinsp;|x|&thinsp;| = |x|_
+- Any constant function: _f(x) = c_ implies _f(f(x)) = f(c) = c_
+
+## In Computer Science
+
+RFC 9110 defines an HTTP method as idempotent when "the intended effect on the server
+of multiple identical requests with that method is the same as the effect for a single
+such request" <sup>[2]</sup>.
+`PUT` and `DELETE` are idempotent; `POST` is not.
+
+Pat Helland frames it more broadly: in a world without distributed transactions,
+every message may be retried and therefore _must_ be idempotent <sup>[3]</sup>.
+This shifts idempotency from a nice-to-have to a hard requirement for any system
+that communicates across process boundaries.
+
+## Idempotency Does Not Compose Automatically
+
+A tempting assumption: "if my sub-operations are idempotent, the whole pipeline is
+idempotent." This is false — idempotency is **not closed under composition**.
+
+**Counterexample 1** — a composite _can_ be idempotent even when a sub-operation is not:
+
+> Let _g(x) = 0_ (idempotent) and _h(x) = x + 1_ (not idempotent).
+> Their composition _f = g ∘ h_ gives _f(x) = 0_, which _is_ idempotent.
+
+**Counterexample 2** — two idempotent operations composed may _not_ be idempotent:
+
+> On _R^2_, let _p(x, y) = (x, 0)_ and _q(x, y) = ((x + y)/2, (x + y)/2)_.
+> Both are idempotent projections. But _r = p ∘ q_ gives _r(x, y) = ((x + y)/2, 0)_.
+> Applying again, _r(r(x, y)) = ((x + y)/4, 0)_, which is generally not equal to _r(x, y)_.
+> So _r_ is not idempotent.
+
+Helland argues that without distributed transactions, each autonomous entity must manage
+its own idempotent processing — you cannot assume the caller or callee handles it for
+you <sup>[4]</sup>.
+
+### A payment flow in practice
+
+Consider a three-step pipeline where each step uses a different dedup strategy:
+
+1. **Insert payment record** — database PK (permanent)
+2. **Charge payment gateway** — the gateway's own idempotency key
+3. **Send confirmation email** — Redis lock + idempotency key (TTL)
+
+If step 2 fails after step 1 succeeds, the retry is safe: step 1 is a no-op (PK exists),
+step 2 deduplicates (gateway key), and step 3 won't double-send (Redis check).
+But if step 3's TTL expires before a very late retry, the email sends twice —
+illustrating how TTL-based dedup weakens the composite guarantee.
+
+**Takeaway:** making each sub-operation idempotent is the most reliable strategy,
+even though it is mathematically neither necessary nor sufficient.
+Alternatively, a durable execution platform like Temporal can manage composition
+at the workflow level (see below).
+
+## Practical Strategies
+
+### 1. Database primary key (no TTL)
+
+Insert a row with the idempotency key as the primary key (or under a unique constraint).
+If the insert conflicts, the request is a duplicate. Permanent, simple, reliable.
+
+**Key derivation with UUIDv5:** the client sends an arbitrary idempotency key (any string).
+The server derives the PK deterministically:
+
+`pk = uuid5(NAMESPACE_SERVICE, client_idempotency_key)`
+
+This normalizes arbitrary client strings into a valid UUID, and namespace isolation means
+the same client key won't collide across different services <sup>[5]</sup>.
+
+Downside: the table grows forever. You'll need periodic cleanup of old records.
+
+### 2. Kafka idempotent producer
+
+Kafka assigns each producer a **producer ID** and tracks **sequence numbers** per
+topic-partition. The broker rejects any message whose sequence number isn't exactly
+one greater than the last committed — duplicates return an error that the producer
+silently ignores <sup>[6]</sup>.
+
+This is transparent to application code (`enable.idempotence=true`), but the guarantee
+is scoped to a single producer session and partition. Cross-partition atomicity requires
+Kafka transactions.
+
+### 3. Redis lock + idempotency key (with TTL)
+
+A three-phase pattern:
+
+1. **Acquire lock:** `SET lock:{key} owner NX EX 30` — short TTL prevents race conditions
+   (two concurrent requests with the same key) and auto-releases on crash.
+2. **Execute the operation.**
+3. **Release lock and store result:** `DEL lock:{key}` then
+   `SET idempotency:{key} result EX 86400` — longer TTL for dedup.
+
+The short lock TTL handles crash recovery. The longer idempotency key TTL handles retries
+over hours or days. Risk: after the idempotency key TTL expires, a very late retry
+is re-processed.
+
+### 4. Temporal workflow-level idempotency
+
+The **Workflow ID** itself acts as an idempotency key — starting a workflow with a
+duplicate ID returns an error or joins the existing execution <sup>[7]</sup>.
+Activities run with at-least-once delivery and automatic retries; you make each activity
+idempotent, and Temporal guarantees the workflow completes exactly once.
+
+This is the "let the platform handle composition" approach: instead of manually wiring
+lock → operation → key, Temporal's durable execution model manages retries and dedup at
+the workflow level.
+
+### Comparison
+
+| Dimension | DB PK | Kafka | Redis lock + key | Temporal |
+|---|---|---|---|---|
+| **Durability** | Permanent | Session-scoped | TTL-bounded | Workflow-scoped |
+| **TTL** | None (manual cleanup) | Producer session | Configurable | Retention period |
+| **Race conditions** | DB constraint | Sequence numbers | Lock phase | Workflow ID uniqueness |
+| **Failure mode** | Table growth | New PID on restart | Late retry after TTL | Activity retry storms |
+| **Composition** | Manual per step | Single partition | Manual per step | Platform-managed |
+
+## Try the Simulation
+
+Switch between **Database PK** and **Redis** modes to see how TTL expiry changes behavior.
+
+<IdempotencyDemo client:load />
+
+### What to observe
+
+1. **Database PK mode:** re-send the same key — always `duplicate`. Permanent.
+2. **Redis mode:** send a request and notice the row is `processing...` briefly, then turns
+   into `processed (Ns)` with a TTL countdown.
+3. **Redis mode:** after the countdown expires,
+   the same key is `processed` again — the dedup window has closed.
+4. **Redis mode:** send a request, then immediately re-send the same key while
+   the lock is held — you'll see `locked` (race condition prevented).
+
+## References
+
+1. B. Peirce, "Linear Associative Algebra," _Amer. J. Math._, vol. 4, no. 1, pp. 97–229, 1881.
+   [JSTOR](https://www.jstor.org/stable/2369153)
+2. R. Fielding et al., "HTTP Semantics," RFC 9110, §9.2.2, IETF, June 2022.
+   [IETF](https://datatracker.ietf.org/doc/html/rfc9110#section-9.2.2)
+3. P. Helland, "Idempotence Is Not a Medical Condition," _Commun. ACM_, vol. 55, no. 5, pp. 56–65, May 2012.
+   [ACM](https://dl.acm.org/doi/10.1145/2160718.2160734)
+4. P. Helland, "Life beyond Distributed Transactions: an Apostate's Opinion," _CIDR_, 2007.
+   [ACM Queue](https://queue.acm.org/detail.cfm?id=3025012) |
+   [Original PDF](https://ics.uci.edu/~cs223/papers/cidr07p15.pdf)
+5. "UUID Version 5," RFC 9562, §5.5, IETF, May 2024.
+   [IETF](https://datatracker.ietf.org/doc/html/rfc9562#section-5.5)
+6. "KIP-98 — Exactly Once Delivery and Transactional Messaging," Apache Kafka.
+   [Apache Wiki](https://cwiki.apache.org/confluence/display/KAFKA/KIP-98+-+Exactly+Once+Delivery+and+Transactional+Messaging)
+7. "Temporal Workflows" and "Idempotency and Durable Execution," Temporal.io.
+   [Docs](https://docs.temporal.io/workflows) |
+   [Blog](https://temporal.io/blog/idempotency-and-durable-execution)

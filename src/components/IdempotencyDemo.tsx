@@ -1,96 +1,160 @@
-import { useMemo, useState } from 'react';
-
-type RequestEvent = {
-  id: number;
-  key: string;
-  amount: number;
-  status: 'processed' | 'duplicate';
-};
-
-const randomKey = () => Math.random().toString(36).slice(2, 8);
+import {
+  type RequestEvent,
+  type Status,
+  useIdempotencySimulator,
+} from './useIdempotencySimulator';
 
 export default function IdempotencyDemo() {
-  const [requestCount, setRequestCount] = useState(0);
-  const [amount, setAmount] = useState(100);
-  const [idempotencyKey, setIdempotencyKey] = useState(randomKey());
-  const [seenKeys, setSeenKeys] = useState<Record<string, true>>({});
-  const [events, setEvents] = useState<RequestEvent[]>([]);
+  const {
+    amount,
+    idempotencyKey,
+    events,
+    strategy,
+    processedTotal,
+    setNumericAmount,
+    setIdempotencyKey,
+    changeStrategy,
+    simulateRequest,
+    setRandomKey,
+    reset,
+  } = useIdempotencySimulator();
 
-  const processedTotal = useMemo(
-    () => events.filter((event) => event.status === 'processed').reduce((sum, event) => sum + event.amount, 0),
-    [events]
-  );
+  const statusColor = (status: Status) =>
+    status === 'processed'
+      ? 'var(--status-ok, #0f766e)'
+      : status === 'processing'
+        ? 'var(--status-info, #334155)'
+      : status === 'locked'
+        ? 'var(--status-warn, #b45309)'
+        : 'var(--status-err, #b91c1c)';
 
-  const simulateRequest = () => {
-    const duplicate = Boolean(seenKeys[idempotencyKey]);
-    const status: RequestEvent['status'] = duplicate ? 'duplicate' : 'processed';
-
-    if (!duplicate) {
-      setSeenKeys((current) => ({ ...current, [idempotencyKey]: true }));
+  const statusLabel = (event: RequestEvent) => {
+    if (event.status === 'processing') return 'processing...';
+    if (event.status === 'locked') return 'locked';
+    if (event.status === 'duplicate') return 'duplicate';
+    if (strategy === 'redis' && event.expiresAt) {
+      const remaining = Math.max(0, Math.ceil((event.expiresAt - Date.now()) / 1000));
+      if (remaining > 0) return `processed (${remaining}s)`;
+      return 'processed (expired)';
     }
-
-    setRequestCount((count) => count + 1);
-    setEvents((current) => [
-      {
-        id: requestCount + 1,
-        key: idempotencyKey,
-        amount,
-        status
-      },
-      ...current
-    ]);
-  };
-
-  const reset = () => {
-    setRequestCount(0);
-    setSeenKeys({});
-    setEvents([]);
-    setIdempotencyKey(randomKey());
+    return 'processed';
   };
 
   return (
-    <section style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 16, background: 'white' }}>
-      <h3 style={{ marginTop: 0 }}>Interactive Idempotency Demo</h3>
-      <p style={{ marginTop: 0 }}>Send repeated payment requests and watch duplicates get ignored by idempotency key.</p>
+    <section
+      style={{
+        border: '1px solid var(--border)',
+        borderRadius: 16,
+        padding: 16,
+        background: 'var(--paper)',
+      }}
+    >
+      <h3 style={{ marginTop: 0 }}>Interactive Idempotency Simulator</h3>
 
-      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
+      <fieldset
+        style={{
+          border: '1px solid var(--border)',
+          borderRadius: 8,
+          padding: '8px 12px',
+          marginBottom: 12,
+        }}
+      >
+        <legend style={{ fontSize: '0.85rem', color: 'var(--muted)', fontWeight: 500 }}>
+          Strategy
+        </legend>
+        <label style={{ marginRight: 16, cursor: 'pointer' }}>
+          <input
+            type="radio"
+            name="strategy"
+            checked={strategy === 'db'}
+            onChange={() => {
+              changeStrategy('db');
+            }}
+          />{' '}
+          Database PK (no TTL)
+        </label>
+        <label style={{ cursor: 'pointer' }}>
+          <input
+            type="radio"
+            name="strategy"
+            checked={strategy === 'redis'}
+            onChange={() => {
+              changeStrategy('redis');
+            }}
+          />{' '}
+          Redis lock + key (5s TTL)
+        </label>
+      </fieldset>
+
+      <div
+        style={{
+          display: 'grid',
+          gap: 12,
+          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+        }}
+      >
         <label>
           Payment amount
           <input
             type="number"
             min={1}
             value={amount}
-            onChange={(event) => setAmount(Number(event.target.value) || 1)}
-            style={{ width: '100%' }}
+            onChange={(event) => setNumericAmount(Number(event.target.value))}
+            style={{
+              width: '100%',
+              background: 'var(--bg)',
+              color: 'var(--ink)',
+              border: '1px solid var(--border)',
+              borderRadius: 6,
+              padding: '4px 8px',
+            }}
           />
         </label>
-
         <label>
           Idempotency key
           <input
             type="text"
             value={idempotencyKey}
             onChange={(event) => setIdempotencyKey(event.target.value.trim())}
-            style={{ width: '100%' }}
+            style={{
+              width: '100%',
+              background: 'var(--bg)',
+              color: 'var(--ink)',
+              border: '1px solid var(--border)',
+              borderRadius: 6,
+              padding: '4px 8px',
+            }}
           />
         </label>
       </div>
 
       <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button onClick={simulateRequest}>Send request</button>
-        <button onClick={() => setIdempotencyKey(randomKey())}>Generate new key</button>
+        <button onClick={setRandomKey}>New key</button>
         <button onClick={reset}>Reset</button>
       </div>
 
       <p>
-        <strong>Total actually processed:</strong> ${processedTotal}
+        <strong>Total processed:</strong> ${processedTotal}
+        {strategy === 'redis' && (
+          <span style={{ color: 'var(--muted)', fontSize: '0.85rem', marginLeft: 8 }}>
+            (watch for TTL expiry causing re-processing)
+          </span>
+        )}
       </p>
 
-      <div style={{ maxHeight: 220, overflow: 'auto', borderTop: '1px solid var(--border)', paddingTop: 8 }}>
+      <div
+        style={{
+          maxHeight: 260,
+          overflow: 'auto',
+          borderTop: '1px solid var(--border)',
+          paddingTop: 8,
+        }}
+      >
         {events.length === 0 ? (
           <p style={{ color: 'var(--muted)' }}>No requests yet.</p>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
             <thead>
               <tr>
                 <th align="left">#</th>
@@ -100,20 +164,34 @@ export default function IdempotencyDemo() {
               </tr>
             </thead>
             <tbody>
-              {events.map((event) => (
-                <tr key={event.id}>
+              {events.map((event, index) => (
+                <tr
+                  key={event.id}
+                  style={{
+                    animation: index === 0 ? 'fadeIn 0.3s ease-out' : undefined,
+                  }}
+                >
                   <td>{event.id}</td>
                   <td>
                     <code>{event.key}</code>
                   </td>
                   <td>${event.amount}</td>
-                  <td style={{ color: event.status === 'processed' ? '#0f766e' : '#b91c1c' }}>{event.status}</td>
+                  <td style={{ color: statusColor(event.status), fontWeight: 500 }}>
+                    {statusLabel(event)}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </div>
+
+      <style>{`
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(-4px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
     </section>
   );
 }

@@ -1,0 +1,64 @@
+export type Status = 'processed' | 'processing' | 'duplicate' | 'locked';
+
+export type RequestEvent = {
+  id: number;
+  key: string;
+  amount: number;
+  status: Status;
+  expiresAt?: number;
+};
+
+export type Strategy = 'db' | 'redis';
+
+export type RequestOutcome = 'locked' | 'duplicate' | 'process';
+
+export type StringSetMap = Record<string, true>;
+
+export const LOCK_DURATION_MS = 1000;
+export const TTL_DURATION_MS = 5000;
+
+export const randomKey = () => Math.random().toString(36).slice(2, 8);
+
+export const calculateProcessedTotal = (events: RequestEvent[]) =>
+  events
+    .filter((event) => event.status === 'processed')
+    .reduce((sum, event) => sum + event.amount, 0);
+
+export const pruneExpiredSeenKeys = (
+  seenKeys: StringSetMap,
+  events: RequestEvent[],
+  now: number,
+): StringSetMap => {
+  const next = { ...seenKeys };
+  for (const event of events) {
+    if (event.status === 'processed' && event.expiresAt && event.expiresAt <= now) {
+      delete next[event.key];
+    }
+  }
+  return next;
+};
+
+export const getRedisRequestOutcome = ({
+  key,
+  seenKeys,
+  lockedKeys,
+  events,
+  now,
+}: {
+  key: string;
+  seenKeys: StringSetMap;
+  lockedKeys: StringSetMap;
+  events: RequestEvent[];
+  now: number;
+}): RequestOutcome => {
+  if (lockedKeys[key]) return 'locked';
+  if (!seenKeys[key]) return 'process';
+
+  const existing = events.find(
+    (event) => event.key === key && event.status === 'processed' && event.expiresAt,
+  );
+
+  if (!existing) return 'duplicate';
+
+  return existing.expiresAt! > now ? 'duplicate' : 'process';
+};
