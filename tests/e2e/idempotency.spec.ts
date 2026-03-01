@@ -22,9 +22,7 @@ test.describe('Idempotency page E2E', () => {
     await expect(simulator.getByText('Total processed: $120')).toBeVisible();
   });
 
-  test('Redis mode locks in-flight request and reprocesses after TTL expiry', async ({
-    page,
-  }) => {
+  test('Redis mode locks in-flight request and reprocesses after TTL expiry', async ({ page }) => {
     await page.goto('/idempotency');
     const simulator = simulatorSection(page);
 

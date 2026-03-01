@@ -4,15 +4,28 @@ import '../styles.css';
 interface Props {
   title?: string;
   description?: string;
-  frontmatter?: { title?: string; description?: string };
+  author?: string;
+  date?: string;
+  frontmatter?: { title?: string; description?: string; author?: string; date?: string };
 }
 
-const { title, description, frontmatter } = Astro.props;
+const { title, description, author, date, frontmatter } = Astro.props;
 const pageTitle = title ?? frontmatter?.title ?? '';
 const pageDescription =
   description ??
   frontmatter?.description ??
   'Software engineer writing about systems, APIs, and things that are hard to explain without a demo.';
+const pageAuthor = author ?? frontmatter?.author;
+const pageDateRaw = date ?? frontmatter?.date;
+const parsedPageDate = pageDateRaw ? new Date(pageDateRaw) : undefined;
+const pageDate =
+  parsedPageDate && !Number.isNaN(parsedPageDate.getTime())
+    ? parsedPageDate.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
+    : pageDateRaw;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -38,6 +51,15 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <main>
+      {(pageAuthor || pageDate) && (
+        <p class="post-meta">
+          {pageAuthor && <span>By {pageAuthor}</span>}
+          {pageAuthor && pageDate && <span aria-hidden="true"> · </span>}
+          {pageDate && (
+            <time datetime={pageDateRaw}>{pageDate}</time>
+          )}
+        </p>
+      )}
       <slot />
     </main>
   </body>

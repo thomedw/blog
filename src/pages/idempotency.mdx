@@ -2,6 +2,8 @@
 layout: ../layouts/BaseLayout.astro
 title: Idempotency
 description: What idempotency means in math and software, why it does not compose automatically, and four practical strategies to achieve it.
+author: Thomas Edwin Santosa
+date: 2026-03-01
 ---
 
 import IdempotencyDemo from '../features/idempotency/IdempotencyDemo';
@@ -17,7 +19,7 @@ The property that makes this safe is **idempotency**.
 
 Benjamin Peirce formalized the term in 1881: an element _a_ of an algebra is
 **idempotent** if _a_ &middot; _a_ = _a_
-<sup>[1]</sup>.
+<sup id="cite-1"><a href="#ref-1" aria-label="Jump to reference 1">[1]</a></sup>.
 
 Applied to functions, _f_ is idempotent when _f(f(x)) = f(x)_ for all _x_.
 Familiar examples:
@@ -30,11 +32,11 @@ Familiar examples:
 
 RFC 9110 defines an HTTP method as idempotent when "the intended effect on the server
 of multiple identical requests with that method is the same as the effect for a single
-such request" <sup>[2]</sup>.
+such request" <sup id="cite-2"><a href="#ref-2" aria-label="Jump to reference 2">[2]</a></sup>.
 `PUT` and `DELETE` are idempotent; `POST` is not.
 
 Pat Helland frames it more broadly: in a world without distributed transactions,
-every message may be retried and therefore _must_ be idempotent <sup>[3]</sup>.
+every message may be retried and therefore _must_ be idempotent <sup id="cite-3"><a href="#ref-3" aria-label="Jump to reference 3">[3]</a></sup>.
 This shifts idempotency from a nice-to-have to a hard requirement for any system
 that communicates across process boundaries.
 
@@ -57,7 +59,7 @@ idempotent." This is false — idempotency is **not closed under composition**.
 
 Helland argues that without distributed transactions, each autonomous entity must manage
 its own idempotent processing — you cannot assume the caller or callee handles it for
-you <sup>[4]</sup>.
+you <sup id="cite-4"><a href="#ref-4" aria-label="Jump to reference 4">[4]</a></sup>.
 
 ### A payment flow in practice
 
@@ -90,7 +92,7 @@ The server derives the PK deterministically:
 `pk = uuid5(NAMESPACE_SERVICE, client_idempotency_key)`
 
 This normalizes arbitrary client strings into a valid UUID, and namespace isolation means
-the same client key won't collide across different services <sup>[5]</sup>.
+the same client key won't collide across different services <sup id="cite-5"><a href="#ref-5" aria-label="Jump to reference 5">[5]</a></sup>.
 
 Downside: the table grows forever. You'll need periodic cleanup of old records.
 
@@ -99,7 +101,7 @@ Downside: the table grows forever. You'll need periodic cleanup of old records.
 Kafka assigns each producer a **producer ID** and tracks **sequence numbers** per
 topic-partition. The broker rejects any message whose sequence number isn't exactly
 one greater than the last committed — duplicates return an error that the producer
-silently ignores <sup>[6]</sup>.
+silently ignores <sup id="cite-6"><a href="#ref-6" aria-label="Jump to reference 6">[6]</a></sup>.
 
 This is transparent to application code (`enable.idempotence=true`), but the guarantee
 is scoped to a single producer session and partition. Cross-partition atomicity requires
@@ -122,7 +124,7 @@ is re-processed.
 ### 4. Temporal workflow-level idempotency
 
 The **Workflow ID** itself acts as an idempotency key — starting a workflow with a
-duplicate ID returns an error or joins the existing execution <sup>[7]</sup>.
+duplicate ID returns an error or joins the existing execution <sup id="cite-7"><a href="#ref-7" aria-label="Jump to reference 7">[7]</a></sup>.
 Activities run with at-least-once delivery and automatic retries; you make each activity
 idempotent, and Temporal guarantees the workflow completes exactly once.
 
@@ -158,19 +160,19 @@ Switch between **Database PK** and **Redis** modes to see how TTL expiry changes
 
 ## References
 
-1. B. Peirce, "Linear Associative Algebra," _Amer. J. Math._, vol. 4, no. 1, pp. 97–229, 1881.
-   [JSTOR](https://www.jstor.org/stable/2369153)
-2. R. Fielding et al., "HTTP Semantics," RFC 9110, §9.2.2, IETF, June 2022.
-   [IETF](https://datatracker.ietf.org/doc/html/rfc9110#section-9.2.2)
-3. P. Helland, "Idempotence Is Not a Medical Condition," _Commun. ACM_, vol. 55, no. 5, pp. 56–65, May 2012.
-   [ACM](https://dl.acm.org/doi/10.1145/2160718.2160734)
-4. P. Helland, "Life beyond Distributed Transactions: an Apostate's Opinion," _CIDR_, 2007.
+1. <span id="ref-1"></span>B. Peirce, "Linear Associative Algebra," _Amer. J. Math._, vol. 4, no. 1, pp. 97–229, 1881.
+   [JSTOR](https://www.jstor.org/stable/2369153) [↩](#cite-1)
+2. <span id="ref-2"></span>R. Fielding et al., "HTTP Semantics," RFC 9110, §9.2.2, IETF, June 2022.
+   [IETF](https://datatracker.ietf.org/doc/html/rfc9110#section-9.2.2) [↩](#cite-2)
+3. <span id="ref-3"></span>P. Helland, "Idempotence Is Not a Medical Condition," _Commun. ACM_, vol. 55, no. 5, pp. 56–65, May 2012.
+   [ACM](https://dl.acm.org/doi/10.1145/2160718.2160734) [↩](#cite-3)
+4. <span id="ref-4"></span>P. Helland, "Life beyond Distributed Transactions: an Apostate's Opinion," _CIDR_, 2007.
    [ACM Queue](https://queue.acm.org/detail.cfm?id=3025012) |
-   [Original PDF](https://ics.uci.edu/~cs223/papers/cidr07p15.pdf)
-5. "UUID Version 5," RFC 9562, §5.5, IETF, May 2024.
-   [IETF](https://datatracker.ietf.org/doc/html/rfc9562#section-5.5)
-6. "KIP-98 — Exactly Once Delivery and Transactional Messaging," Apache Kafka.
-   [Apache Wiki](https://cwiki.apache.org/confluence/display/KAFKA/KIP-98+-+Exactly+Once+Delivery+and+Transactional+Messaging)
-7. "Temporal Workflows" and "Idempotency and Durable Execution," Temporal.io.
+   [Original PDF](https://ics.uci.edu/~cs223/papers/cidr07p15.pdf) [↩](#cite-4)
+5. <span id="ref-5"></span>"UUID Version 5," RFC 9562, §5.5, IETF, May 2024.
+   [IETF](https://datatracker.ietf.org/doc/html/rfc9562#section-5.5) [↩](#cite-5)
+6. <span id="ref-6"></span>"KIP-98 — Exactly Once Delivery and Transactional Messaging," Apache Kafka.
+   [Apache Wiki](https://cwiki.apache.org/confluence/display/KAFKA/KIP-98+-+Exactly+Once+Delivery+and+Transactional+Messaging) [↩](#cite-6)
+7. <span id="ref-7"></span>"Temporal Workflows" and "Idempotency and Durable Execution," Temporal.io.
    [Docs](https://docs.temporal.io/workflows) |
-   [Blog](https://temporal.io/blog/idempotency-and-durable-execution)
+   [Blog](https://temporal.io/blog/idempotency-and-durable-execution) [↩](#cite-7)
