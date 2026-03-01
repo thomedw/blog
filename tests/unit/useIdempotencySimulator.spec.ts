@@ -4,7 +4,7 @@ import {
   getRedisRequestOutcome,
   pruneExpiredSeenKeys,
   type RequestEvent,
-} from '../../src/components/idempotencyLogic';
+} from '../../src/features/idempotency/logic/idempotencyLogic';
 
 const sampleEvents = (overrides?: Partial<RequestEvent>): RequestEvent[] => [
   {

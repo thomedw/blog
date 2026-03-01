@@ -10,9 +10,9 @@ import {
   type Strategy,
   type Status,
   type StringSetMap,
-} from './idempotencyLogic';
-import { useManagedTimeouts } from './hooks/useManagedTimeouts';
-import { useTickInterval } from './hooks/useTickInterval';
+} from '../logic/idempotencyLogic';
+import { useManagedTimeouts } from './useManagedTimeouts';
+import { useTickInterval } from './useTickInterval';
 
 export type {
   RequestEvent,
@@ -20,7 +20,7 @@ export type {
   Status,
   Strategy,
   StringSetMap,
-} from './idempotencyLogic';
+} from '../logic/idempotencyLogic';
 
 export {
   LOCK_DURATION_MS,
@@ -29,7 +29,7 @@ export {
   getRedisRequestOutcome,
   pruneExpiredSeenKeys,
   randomKey,
-} from './idempotencyLogic';
+} from '../logic/idempotencyLogic';
 
 const mapsEqual = (left: StringSetMap, right: StringSetMap) => {
   const leftKeys = Object.keys(left);

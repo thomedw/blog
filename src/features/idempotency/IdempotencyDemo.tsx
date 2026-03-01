@@ -2,7 +2,7 @@ import {
   type RequestEvent,
   type Status,
   useIdempotencySimulator,
-} from './useIdempotencySimulator';
+} from './hooks/useIdempotencySimulator';
 
 export default function IdempotencyDemo() {
   const {
