@@ -115,7 +115,10 @@ The server derives the PK deterministically:
 This normalizes arbitrary client strings into a valid UUID, and namespace isolation means
 the same client key won't collide across different services <sup id="cite-5"><a href="#ref-5" aria-label="Jump to reference 5">[5]</a></sup>.
 
-Downside: the table grows forever. You'll need periodic cleanup of old records.
+If this key is on the canonical business row (for example, the transaction/payment
+record itself), dedup state follows normal business retention and usually doesn't need
+separate idempotency cleanup. Growth management mainly applies when you keep a separate
+idempotency registry table for cached responses/metadata.
 
 ### 2. Kafka idempotent producer
 
@@ -160,9 +163,9 @@ the workflow level.
 | Dimension | DB PK | Kafka | Redis lock + key | Temporal |
 |---|---|---|---|---|
 | **Durability** | Permanent | Session-scoped | TTL-bounded | Workflow-scoped |
-| **TTL** | None (manual cleanup) | Producer session | Configurable | Retention period |
+| **TTL** | None (retention-driven) | Producer session | Configurable | Retention period |
 | **Race conditions** | DB constraint | Sequence numbers | Lock phase | Workflow ID uniqueness |
-| **Failure mode** | Table growth | New PID on restart | Late retry after TTL | Activity retry storms |
+| **Failure mode** | Registry growth (if separate table) | New PID on restart | Late retry after TTL | Activity retry storms |
 | **Composition** | Manual per step | Single partition | Manual per step | Platform-managed |
 
 ## Try the Simulations
