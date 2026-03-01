@@ -127,3 +127,17 @@ code {
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+.top-nav {
+  margin: 0 0 1rem;
+}
+
+.top-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.top-nav a:hover {
+  text-decoration: underline;
+}

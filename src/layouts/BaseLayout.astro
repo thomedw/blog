@@ -26,6 +26,9 @@ const pageDate =
         day: 'numeric',
       })
     : pageDateRaw;
+const basePath = import.meta.env.BASE_URL ?? '/';
+const normalizePath = (path: string) => (path === '/' ? '/' : path.replace(/\/+$/, ''));
+const isHomePage = normalizePath(Astro.url.pathname) === normalizePath(basePath);
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -51,6 +54,11 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <main>
+      {!isHomePage && (
+        <nav class="top-nav" aria-label="Site">
+          <a href={basePath}>← Home</a>
+        </nav>
+      )}
       {(pageAuthor || pageDate) && (
         <p class="post-meta">
           {pageAuthor && <span>By {pageAuthor}</span>}
