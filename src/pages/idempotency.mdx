@@ -16,15 +16,15 @@ The property that makes this safe is **idempotency**.
 ## Mathematical Definition
 
 Benjamin Peirce formalized the term in 1881: an element _a_ of an algebra is
-**idempotent** if _a_ &middot; _a_ = _a_
+**idempotent** if $a \cdot a = a$
 <sup id="cite-1"><a href="#ref-1" aria-label="Jump to reference 1">[1]</a></sup>.
 
-Applied to functions, _f_ is idempotent when _f(f(x)) = f(x)_ for all _x_.
+Applied to functions, $f$ is idempotent when $f(f(x)) = f(x)$ for all $x$.
 Familiar examples:
 
-- The identity function: _id(id(x)) = id(x)_
-- The absolute value: _|&thinsp;|x|&thinsp;| = |x|_
-- Any constant function: _f(x) = c_ implies _f(f(x)) = f(c) = c_
+- The identity function: $\operatorname{id}(\operatorname{id}(x)) = \operatorname{id}(x)$
+- The absolute value: $\lvert \lvert x \rvert \rvert = \lvert x \rvert$
+- Any constant function: $f(x) = c$ implies $f(f(x)) = f(c) = c$
 
 ## In Computer Science
 
@@ -45,15 +45,15 @@ idempotent." This is false — idempotency is **not closed under composition**.
 
 **Counterexample 1** — a composite _can_ be idempotent even when a sub-operation is not:
 
-> Let _g(x) = 0_ (idempotent) and _h(x) = x + 1_ (not idempotent).
-> Their composition _f = g ∘ h_ gives _f(x) = 0_, which _is_ idempotent.
+> Let $g(x) = 0$ (idempotent) and $h(x) = x + 1$ (not idempotent).
+> Their composition $f = g \circ h$ gives $f(x) = 0$, which _is_ idempotent.
 
 **Counterexample 2** — two idempotent operations composed may _not_ be idempotent:
 
-> On _R^2_, let _p(x, y) = (x, 0)_ and _q(x, y) = ((x + y)/2, (x + y)/2)_.
-> Both are idempotent projections. But _r = p ∘ q_ gives _r(x, y) = ((x + y)/2, 0)_.
-> Applying again, _r(r(x, y)) = ((x + y)/4, 0)_, which is generally not equal to _r(x, y)_.
-> So _r_ is not idempotent.
+> On $\mathbb{R}^2$, let $p(x, y) = (x, 0)$ and $q(x, y) = \left(\frac{x + y}{2}, \frac{x + y}{2}\right)$.
+> Both are idempotent projections. But $r = p \circ q$ gives $r(x, y) = \left(\frac{x + y}{2}, 0\right)$.
+> Applying again, $r(r(x, y)) = \left(\frac{x + y}{4}, 0\right)$, which is generally not equal to $r(x, y)$.
+> So $r$ is not idempotent.
 
 Helland argues that without distributed transactions, each autonomous entity must manage
 its own idempotent processing — you cannot assume the caller or callee handles it for

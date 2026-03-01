@@ -1,3 +1,5 @@
+@import "katex/dist/katex.min.css";
+
 :root {
   --bg: #f8f5ef;
   --paper: #fffdf8;
