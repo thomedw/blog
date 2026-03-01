@@ -59,6 +59,8 @@ export const getRedisRequestOutcome = ({
   );
 
   if (!existing) return 'duplicate';
+  const expiresAt = existing.expiresAt;
+  if (!expiresAt) return 'duplicate';
 
-  return existing.expiresAt! > now ? 'duplicate' : 'process';
+  return expiresAt > now ? 'duplicate' : 'process';
 };

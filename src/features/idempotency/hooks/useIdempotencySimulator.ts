@@ -49,8 +49,7 @@ export function useIdempotencySimulator() {
 
   const { registerTimeout, clearTimeouts } = useManagedTimeouts();
 
-  const hasRedisExpiringEvents =
-    strategy === 'redis' && events.some((event) => event.expiresAt);
+  const hasRedisExpiringEvents = strategy === 'redis' && events.some((event) => event.expiresAt);
   useTickInterval(hasRedisExpiringEvents, 200);
 
   const processedTotal = useMemo(() => calculateProcessedTotal(events), [events]);
@@ -151,15 +150,7 @@ export function useIdempotencySimulator() {
         ),
       );
     }, LOCK_DURATION_MS);
-  }, [
-    strategy,
-    seenKeys,
-    lockedKeys,
-    idempotencyKey,
-    addEvent,
-    events,
-    registerTimeout,
-  ]);
+  }, [strategy, seenKeys, lockedKeys, idempotencyKey, addEvent, events, registerTimeout]);
 
   const setNumericAmount = useCallback((value: number) => {
     setAmount(value || 1);

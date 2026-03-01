@@ -24,10 +24,8 @@
   }
 
   body {
-    background:
-      radial-gradient(circle at 10% 0%, #2a1a0e 0%, transparent 35%),
-      radial-gradient(circle at 90% 10%, #0d1a2a 0%, transparent 30%),
-      var(--bg);
+    background: radial-gradient(circle at 10% 0%, #2a1a0e 0%, transparent 35%),
+      radial-gradient(circle at 90% 10%, #0d1a2a 0%, transparent 30%), var(--bg);
   }
 }
 
@@ -39,10 +37,8 @@ body {
   margin: 0;
   font-family: "IBM Plex Sans", system-ui, sans-serif;
   color: var(--ink);
-  background:
-    radial-gradient(circle at 10% 0%, #ffe7d5 0%, transparent 35%),
-    radial-gradient(circle at 90% 10%, #dff7ff 0%, transparent 30%),
-    var(--bg);
+  background: radial-gradient(circle at 10% 0%, #ffe7d5 0%, transparent 35%),
+    radial-gradient(circle at 90% 10%, #dff7ff 0%, transparent 30%), var(--bg);
   min-height: 100vh;
   line-height: 1.6;
 }

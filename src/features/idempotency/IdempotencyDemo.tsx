@@ -24,9 +24,9 @@ export default function IdempotencyDemo() {
       ? 'var(--status-ok, #0f766e)'
       : status === 'processing'
         ? 'var(--status-info, #334155)'
-      : status === 'locked'
-        ? 'var(--status-warn, #b45309)'
-        : 'var(--status-err, #b91c1c)';
+        : status === 'locked'
+          ? 'var(--status-warn, #b45309)'
+          : 'var(--status-err, #b91c1c)';
 
   const statusLabel = (event: RequestEvent) => {
     if (event.status === 'processing') return 'processing...';
@@ -129,9 +129,15 @@ export default function IdempotencyDemo() {
       </div>
 
       <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button onClick={simulateRequest}>Send request</button>
-        <button onClick={setRandomKey}>New key</button>
-        <button onClick={reset}>Reset</button>
+        <button type="button" onClick={simulateRequest}>
+          Send request
+        </button>
+        <button type="button" onClick={setRandomKey}>
+          New key
+        </button>
+        <button type="button" onClick={reset}>
+          Reset
+        </button>
       </div>
 
       <p>
