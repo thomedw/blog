@@ -141,3 +141,47 @@ code {
 .top-nav a:hover {
   text-decoration: underline;
 }
+
+article > table {
+  width: 100%;
+  margin: 1.25rem 0;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--paper);
+  font-size: 0.94rem;
+}
+
+article > table th,
+article > table td {
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+article > table th {
+  background: var(--bg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+article > table tbody tr:nth-child(even) {
+  background: var(--bg);
+}
+
+article > table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+@media (max-width: 720px) {
+  article > table {
+    font-size: 0.86rem;
+  }
+
+  article > table th,
+  article > table td {
+    padding: 0.5rem 0.55rem;
+  }
+}
