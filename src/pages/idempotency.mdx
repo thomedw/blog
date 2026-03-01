@@ -100,19 +100,6 @@ even though it is mathematically neither necessary nor sufficient.
 Alternatively, a durable execution platform like Temporal can manage composition
 at the workflow level (see below).
 
-### Try the Payment Flow Simulation
-
-<PaymentFlowSimulator client:load />
-
-What to observe:
-
-1. In **Manual Composition** mode, a fail-once in gateway or email produces a partial attempt,
-   and retries replay each step with idempotent no-ops where applicable.
-2. In **Manual Composition** mode, email dedup is TTL-bounded; after expiry, a late retry can
-   send another email even when DB and gateway are duplicates.
-3. In **Temporal** mode, starting the same workflow key again joins the existing/completed run,
-   so charge/email side effects stay single-execution at workflow scope.
-
 ## Practical Strategies
 
 ### 1. Database primary key (no TTL)
@@ -177,7 +164,9 @@ the workflow level.
 | **Failure mode** | Table growth | New PID on restart | Late retry after TTL | Activity retry storms |
 | **Composition** | Manual per step | Single partition | Manual per step | Platform-managed |
 
-## Try the Simulation
+## Try the Simulations
+
+### Request-Level Simulator (DB vs Redis)
 
 Switch between **Database PK** and **Redis** modes to see how TTL expiry changes behavior.
 In this demo, Redis mode uses ~300ms processing and an 8s idempotency TTL to model
@@ -185,7 +174,7 @@ a short operation with a larger deduplication window.
 
 <IdempotencyDemo client:load />
 
-### What to observe
+#### What to observe
 
 1. **Database PK mode:** re-send the same key — always `duplicate`. Permanent.
 2. **Redis mode:** send a request and notice the row is `processing...` briefly, then turns
@@ -194,6 +183,21 @@ a short operation with a larger deduplication window.
    the same key is `processed` again — the dedup window has closed.
 4. **Redis mode:** send a request, then immediately re-send the same key while
    the lock is held — you'll see `locked` (race condition prevented).
+
+Now apply the same ideas to a composed 3-step payment flow, including Temporal workflow-level dedup.
+
+### Payment Flow Simulator (Manual vs Temporal)
+
+<PaymentFlowSimulator client:load />
+
+#### What to observe
+
+1. In **Manual Composition** mode, a fail-once in gateway or email produces a partial attempt,
+   and retries replay each step with idempotent no-ops where applicable.
+2. In **Manual Composition** mode, email dedup is TTL-bounded; after expiry, a late retry can
+   send another email even when DB and gateway are duplicates.
+3. In **Temporal** mode, starting the same workflow key again joins the existing/completed run,
+   so charge/email side effects stay single-execution at workflow scope.
 
 ## References
 
