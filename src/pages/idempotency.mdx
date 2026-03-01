@@ -7,6 +7,7 @@ date: 2026-03-01
 ---
 
 import IdempotencyDemo from '../features/idempotency/IdempotencyDemo';
+import PaymentFlowSimulator from '../features/idempotency/PaymentFlowSimulator';
 
 In distributed systems, any message can be lost, delayed, or delivered more than once.
 If a client doesn't get a response, it retries — and the server must handle that retry
@@ -98,6 +99,19 @@ illustrating how TTL-based dedup weakens the composite guarantee.
 even though it is mathematically neither necessary nor sufficient.
 Alternatively, a durable execution platform like Temporal can manage composition
 at the workflow level (see below).
+
+### Try the Payment Flow Simulation
+
+<PaymentFlowSimulator client:load />
+
+What to observe:
+
+1. In **Manual Composition** mode, a fail-once in gateway or email produces a partial attempt,
+   and retries replay each step with idempotent no-ops where applicable.
+2. In **Manual Composition** mode, email dedup is TTL-bounded; after expiry, a late retry can
+   send another email even when DB and gateway are duplicates.
+3. In **Temporal** mode, starting the same workflow key again joins the existing/completed run,
+   so charge/email side effects stay single-execution at workflow scope.
 
 ## Practical Strategies
 
