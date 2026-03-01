@@ -17,7 +17,17 @@ export type StringSetMap = Record<string, true>;
 export const LOCK_DURATION_MS = 1000;
 export const TTL_DURATION_MS = 5000;
 
-export const randomKey = () => Math.random().toString(36).slice(2, 8);
+const fallbackUuid = () =>
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+    const randomNibble = Math.floor(Math.random() * 16);
+    const value = char === 'x' ? randomNibble : (randomNibble & 0x3) | 0x8;
+    return value.toString(16);
+  });
+
+export const randomKey = () =>
+  typeof globalThis.crypto?.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : fallbackUuid();
 
 export const calculateProcessedTotal = (events: RequestEvent[]) =>
   events
