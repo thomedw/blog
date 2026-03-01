@@ -34,8 +34,8 @@ of multiple identical requests with that method is the same as the effect for a 
 such request" <sup id="cite-2"><a href="#ref-2" aria-label="Jump to reference 2">[2]</a></sup>.
 `PUT` and `DELETE` are idempotent; `POST` is not.
 
-Pat Helland frames it more broadly: in a world without distributed transactions,
-every message may be retried and therefore _must_ be idempotent <sup id="cite-3"><a href="#ref-3" aria-label="Jump to reference 3">[3]</a></sup>.
+Pat Helland frames it more broadly: messages can be retried, reordered, and
+redelivered, so idempotent processing is essential <sup id="cite-3"><a href="#ref-3" aria-label="Jump to reference 3">[3]</a></sup>.
 This shifts idempotency from a nice-to-have to a hard requirement for any system
 that communicates across process boundaries.
 
@@ -78,9 +78,9 @@ $$
 
 Since $r^2(x, y) \neq r(x, y)$ in general, $r$ is not idempotent.
 
-Helland argues that without distributed transactions, each autonomous entity must manage
-its own idempotent processing — you cannot assume the caller or callee handles it for
-you <sup id="cite-4"><a href="#ref-4" aria-label="Jump to reference 4">[4]</a></sup>.
+Helland's CIDR paper makes the operational requirement explicit: the recipient entity
+must be "prepared in its durable state to be assailed with redundant messages that must
+be ignored" <sup id="cite-4"><a href="#ref-4" aria-label="Jump to reference 4">[4]</a></sup>.
 
 ### A payment flow in practice
 
@@ -207,7 +207,8 @@ Now apply the same ideas to a composed 3-step payment flow, including Temporal w
 2. <span id="ref-2"></span>R. Fielding et al., "HTTP Semantics," RFC 9110, §9.2.2, IETF, June 2022.
    [IETF](https://datatracker.ietf.org/doc/html/rfc9110#section-9.2.2) [↩](#cite-2)
 3. <span id="ref-3"></span>P. Helland, "Idempotence Is Not a Medical Condition," _Commun. ACM_, vol. 55, no. 5, pp. 56–65, May 2012.
-   [ACM](https://dl.acm.org/doi/10.1145/2160718.2160734) [↩](#cite-3)
+   [CACM](https://cacm.acm.org/practice/idempotence-is-not-a-medical-condition/) |
+   [ACM DOI](https://dl.acm.org/doi/10.1145/2160718.2160734) [↩](#cite-3)
 4. <span id="ref-4"></span>P. Helland, "Life beyond Distributed Transactions: an Apostate's Opinion," _CIDR_, 2007.
    [ACM Queue](https://queue.acm.org/detail.cfm?id=3025012) |
    [Original PDF](https://ics.uci.edu/~cs223/papers/cidr07p15.pdf) [↩](#cite-4)
