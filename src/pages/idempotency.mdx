@@ -107,7 +107,7 @@ Kafka transactions.
 
 ### 3. Redis lock + idempotency key (with TTL)
 
-A three-phase pattern:
+A three-phase pattern <sup id="cite-8"><a href="#ref-8" aria-label="Jump to reference 8">[8]</a></sup>:
 
 1. **Acquire lock:** `SET lock:{key} owner NX EX 30` — short TTL prevents race conditions
    (two concurrent requests with the same key) and auto-releases on crash.
@@ -176,3 +176,5 @@ a short operation with a larger deduplication window.
 7. <span id="ref-7"></span>"Temporal Workflows" and "Idempotency and Durable Execution," Temporal.io.
    [Docs](https://docs.temporal.io/workflows) |
    [Blog](https://temporal.io/blog/idempotency-and-durable-execution) [↩](#cite-7)
+8. <span id="ref-8"></span>"What is idempotency in Redis?," Redis Blog.
+   [Redis](https://redis.io/blog/what-is-idempotency-in-redis/) [↩](#cite-8)
