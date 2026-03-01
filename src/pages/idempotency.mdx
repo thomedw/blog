@@ -50,10 +50,32 @@ idempotent." This is false — idempotency is **not closed under composition**.
 
 **Counterexample 2** — two idempotent operations composed may _not_ be idempotent:
 
-> On $\mathbb{R}^2$, let $p(x, y) = (x, 0)$ and $q(x, y) = \left(\frac{x + y}{2}, \frac{x + y}{2}\right)$.
-> Both are idempotent projections. But $r = p \circ q$ gives $r(x, y) = \left(\frac{x + y}{2}, 0\right)$.
-> Applying again, $r(r(x, y)) = \left(\frac{x + y}{4}, 0\right)$, which is generally not equal to $r(x, y)$.
-> So $r$ is not idempotent.
+On $\mathbb{R}^2$, let $p(x, y) = (x, 0)$ and
+$q(x, y) = \left(\frac{x + y}{2}, \frac{x + y}{2}\right)$.
+Both are idempotent projections. Define $r = p \circ q$.
+
+$$
+\begin{aligned}
+r(x, y)
+  &= p\left(q(x, y)\right) \\
+  &= p\left(\frac{x + y}{2}, \frac{x + y}{2}\right) \\
+  &= \left(\frac{x + y}{2}, 0\right)
+\end{aligned}
+$$
+
+Apply it again:
+
+$$
+\begin{aligned}
+r^2(x, y)
+  &= (r \circ r)(x, y) \\
+  &= r\left(r(x, y)\right) \\
+  &= r\left(\frac{x + y}{2}, 0\right) \\
+  &= \left(\frac{x + y}{4}, 0\right)
+\end{aligned}
+$$
+
+Since $r^2(x, y) \neq r(x, y)$ in general, $r$ is not idempotent.
 
 Helland argues that without distributed transactions, each autonomous entity must manage
 its own idempotent processing — you cannot assume the caller or callee handles it for
