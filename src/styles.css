@@ -33,6 +33,7 @@
 
 html,
 body {
+  max-width: 100%;
   background-color: var(--bg);
   background-image: radial-gradient(circle at 10% 0%, #ffe7d5 0%, transparent 35%),
     radial-gradient(circle at 90% 10%, #dff7ff 0%, transparent 30%);
@@ -43,9 +44,16 @@ body {
   margin: 0;
   font-family: "IBM Plex Sans", system-ui, sans-serif;
   color: var(--ink);
+  overflow-x: clip;
   min-height: 100vh;
   min-height: 100dvh;
   line-height: 1.6;
+}
+
+@supports not (overflow-x: clip) {
+  body {
+    overflow-x: hidden;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -281,8 +289,18 @@ article > table tbody tr:last-child td {
   border-bottom: none;
 }
 
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 @media (max-width: 720px) {
   article > table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     font-size: 0.86rem;
   }
 
