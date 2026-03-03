@@ -50,7 +50,7 @@ body {
   line-height: 1.6;
 }
 
-@supports not (overflow: clip) {
+@supports not (overflow-x: clip) {
   body {
     overflow-x: hidden;
   }
