@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "generate:og": "node ./scripts/generate-social-images.mjs",
+    "build": "npm run generate:og && astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "lint": "biome check . --linter-enabled=true --formatter-enabled=false --organize-imports-enabled=false --files-ignore-unknown=true",
@@ -32,6 +33,7 @@
     "@biomejs/biome": "^1.9.4",
     "@lhci/cli": "^0.15.1",
     "@playwright/test": "^1.58.2",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^25.3.3",
     "typescript": "^5.9.3"
   }
