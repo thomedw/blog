@@ -4,14 +4,25 @@ import BaseLayout from './BaseLayout.astro';
 interface Props {
   title?: string;
   description?: string;
+  socialImage?: string;
+  socialImageAlt?: string;
   author?: string;
   date?: string;
-  frontmatter?: { title?: string; description?: string; author?: string; date?: string };
+  frontmatter?: {
+    title?: string;
+    description?: string;
+    socialImage?: string;
+    socialImageAlt?: string;
+    author?: string;
+    date?: string;
+  };
 }
 
-const { title, description, author, date, frontmatter } = Astro.props;
+const { title, description, socialImage, socialImageAlt, author, date, frontmatter } = Astro.props;
 const postTitle = title ?? frontmatter?.title ?? '';
 const postDescription = description ?? frontmatter?.description;
+const postSocialImage = socialImage ?? frontmatter?.socialImage;
+const postSocialImageAlt = socialImageAlt ?? frontmatter?.socialImageAlt;
 const postAuthor = author ?? frontmatter?.author;
 const postDateRaw = date ?? frontmatter?.date;
 const basePath = import.meta.env.BASE_URL ?? '/';
@@ -28,7 +39,13 @@ const postDate =
     : postDateRaw;
 ---
 
-<BaseLayout title={postTitle} description={postDescription}>
+<BaseLayout
+  title={postTitle}
+  description={postDescription}
+  socialImage={postSocialImage}
+  socialImageAlt={postSocialImageAlt}
+  socialType="article"
+>
   <article>
     <h1>{postTitle}</h1>
     {(postAuthor || postDate) && (

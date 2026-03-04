@@ -1,22 +1,42 @@
 ---
 import '../styles.css';
+import { resolveSocialMeta } from '../lib/socialMeta';
 
 interface Props {
   title?: string;
   description?: string;
-  frontmatter?: { title?: string; description?: string };
+  socialImage?: string;
+  socialImageAlt?: string;
+  socialType?: 'website' | 'article';
+  frontmatter?: {
+    title?: string;
+    description?: string;
+    socialImage?: string;
+    socialImageAlt?: string;
+  };
 }
 
-const { title, description, frontmatter } = Astro.props;
+const { title, description, socialImage, socialImageAlt, socialType, frontmatter } = Astro.props;
 const pageTitle = title ?? frontmatter?.title ?? '';
 const pageDescription =
   description ??
   frontmatter?.description ??
   'Software engineer writing about systems, APIs, and things that are hard to explain without a demo.';
+const pageSocialImage = socialImage ?? frontmatter?.socialImage;
+const pageSocialImageAlt = socialImageAlt ?? frontmatter?.socialImageAlt;
 const basePath = import.meta.env.BASE_URL ?? '/';
 const normalizePath = (path: string) => (path === '/' ? '/' : path.replace(/\/+$/, ''));
 const isHomePage = normalizePath(Astro.url.pathname) === normalizePath(basePath);
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const { imageUrl: pageSocialImageUrl, imageAlt: resolvedPageSocialImageAlt } = resolveSocialMeta({
+  pathname: Astro.url.pathname,
+  basePath,
+  site: Astro.site,
+  title: pageTitle,
+  socialImage: pageSocialImage,
+  socialImageAlt: pageSocialImageAlt,
+});
+const resolvedSocialType = socialType ?? 'website';
 ---
 
 <!doctype html>
@@ -28,8 +48,17 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={canonicalUrl} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={resolvedSocialType} />
     <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={pageSocialImageUrl} />
+    <meta property="og:image:alt" content={resolvedPageSocialImageAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={pageSocialImageUrl} />
+    <meta name="twitter:image:alt" content={resolvedPageSocialImageAlt} />
     <title>{pageTitle}</title>
     <script is:inline>
       !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+" (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
