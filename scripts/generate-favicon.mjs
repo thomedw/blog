@@ -79,10 +79,7 @@ const generate = async () => {
     generatedFiles.push(outputPath);
   }
 
-  const icoBuffer = await pngToIco([
-    pngOutputPaths.get(16),
-    pngOutputPaths.get(32),
-  ]);
+  const icoBuffer = await pngToIco([pngOutputPaths.get(16), pngOutputPaths.get(32)]);
   const icoPath = path.join(OUTPUT_DIR, ICO_FILE_NAME);
   await fs.writeFile(icoPath, icoBuffer);
   generatedFiles.push(icoPath);
@@ -94,9 +91,7 @@ const generate = async () => {
   const manifestPath = await writeManifest();
   generatedFiles.push(manifestPath);
 
-  const relativePaths = generatedFiles
-    .map((filePath) => path.relative(ROOT_DIR, filePath))
-    .sort();
+  const relativePaths = generatedFiles.map((filePath) => path.relative(ROOT_DIR, filePath)).sort();
 
   for (const filePath of relativePaths) {
     console.log(`generated: ${filePath}`);
