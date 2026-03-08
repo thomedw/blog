@@ -23,7 +23,7 @@
     "@astrojs/react": "^4.4.2",
     "@astrojs/sitemap": "^3.7.0",
     "astro": "^5.13.5",
-    "katex": "^0.16.33",
+    "katex": "^0.16.37",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "rehype-katex": "^7.0.1",
