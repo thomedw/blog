@@ -32,12 +32,18 @@ All components are connected over Tailscale. The capture side is behind a subnet
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"useMaxWidth": false, "nodeSpacing": 55, "rankSpacing": 75}}}%%
 flowchart TB
-  CAM["IP Cameras"] -->|LAN| GATE["Edge PC / Subnet Gateway (192.168.1.0/24)"]
+  subgraph EDGE["Edge Location"]
+    CAM["IP Cameras"] -->|LAN| GATE["Edge PC / Subnet Gateway (192.168.1.0/24)"]
+    GATE --- SAT["Starlink (WAN uplink)"]
+  end
+  subgraph HQ["Server Location"]
+    SRV["Application Server (on-prem)"]
+    CLI["Client Device (Browser)"]
+  end
   GATE -->|Tailscale ~84 ms| SRV["Application Server (on-prem)"]
   SRV -->|Tailscale ~84 ms| GATE
   SRV -->|Tailscale ~1 ms| CLI["Client Device (Browser)"]
   CLI -->|Tailscale ~1 ms| SRV
-  SRV --- WAN["Starlink (WAN uplink)"]
 ```
 
 ## Legacy Architecture (MVP)
