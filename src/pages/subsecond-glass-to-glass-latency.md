@@ -30,11 +30,14 @@ All components are connected over Tailscale. The capture side is behind a subnet
 - Client to server ping: `1ms`
 
 ```mermaid
-flowchart LR
-  CAM["IP Cameras"] -->|LAN| GATE["Edge PC / Subnet Gateway<br/>advertises 192.168.1.0/24"]
-  GATE <--> |Tailscale (~84 ms ping)| SRV["Application Server (on-prem)"]
-  SRV <--> |Tailscale (~1 ms ping)| CLI["Client Device (Browser)"]
-  GATE --- SAT["Starlink Uplink"]
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"useMaxWidth": false, "nodeSpacing": 55, "rankSpacing": 75}}}%%
+flowchart TB
+  CAM["IP Cameras"] -->|LAN| GATE["Edge PC / Subnet Gateway (192.168.1.0/24)"]
+  GATE -->|Tailscale ~84 ms| SRV["Application Server (on-prem)"]
+  SRV -->|Tailscale ~84 ms| GATE
+  SRV -->|Tailscale ~1 ms| CLI["Client Device (Browser)"]
+  CLI -->|Tailscale ~1 ms| SRV
+  GATE --- SAT["Starlink uplink"]
 ```
 
 ## Legacy Architecture (MVP)
@@ -42,16 +45,18 @@ flowchart LR
 My original pipeline was:
 
 ```mermaid
-flowchart LR
-  A["RTSP source"] --> B["GStreamer + OpenCV decode"]
-  B --> C["Raw Mat frames"]
-  C --> D["JPEG/WebP encoder"]
-  D --> E["Fan-out service"]
-  E --> F["multipart/x-mixed-replace stream"]
-  F --> G["React image renderer"]
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"useMaxWidth": false, "nodeSpacing": 50, "rankSpacing": 70}}}%%
+flowchart TB
+  A["RTSP"] --> B["Decode"]
+  B --> C["Raw frames"]
+  C --> D["JPEG/WebP encode"]
+  D --> E["Fan-out"]
+  E --> F["Multipart MJPEG"]
+  F --> G["React <img>"]
 ```
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"useMaxWidth": false, "nodeSpacing": 50, "rankSpacing": 70}}}%%
 flowchart TB
   A["RTSP source"] --> B["GStreamer + OpenCV decode"]
   B --> C["Raw Mat frames"]
@@ -76,29 +81,32 @@ This path was easy to implement, but it introduced avoidable latency and bandwid
 I migrated video delivery to WebRTC with WHIP/WHEP:
 
 ```mermaid
-flowchart LR
-  A["RTSP source"] --> B["GStreamer ingest"]
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"useMaxWidth": false, "nodeSpacing": 55, "rankSpacing": 75}}}%%
+flowchart TB
+  A["RTSP"] --> B["Ingest"]
   B --> C["H264 access units"]
   C --> D["WHIP publisher"]
-  D --> E["SRS (SFU/media server)"]
+  D --> E["SRS SFU"]
   E --> F["WHEP playback"]
-  F --> G["Browser WebRTC video renderer"]
+  F --> G["Browser WebRTC"]
 ```
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"useMaxWidth": false, "nodeSpacing": 60, "rankSpacing": 80}}}%%
 flowchart TB
   subgraph VP["Video path"]
-    A["RTSP source"] --> B["GStreamer ingest + H264 prep"]
-    B --> C["Backend WHIP publisher"]
-    C -->|WHIP| D["SRS (SFU/media server)"]
-    D -->|WHEP| E["Browser WebRTC video element"]
+    A["RTSP"] --> B["Ingest + H264 prep"]
+    B --> C["WHIP publisher"]
+    C -->|WHIP| D["SRS SFU"]
+    D -->|WHEP| E["Browser video"]
   end
 
   subgraph OP["Overlay side channel"]
-    O1["Backend tracking/overlay stream (NDJSON)"] --> O2["Browser canvas overlay"]
+    O1["Overlay NDJSON"] --> O2["Canvas overlay"]
   end
 
-  FB["Optional URL flags"] --> M["Legacy MJPEG fallback path"]
+  FB["URL flags"] --> M["MJPEG fallback"]
+  E -. overlays .-> O2
 ```
 
 Short terminology:

@@ -295,6 +295,23 @@ article > table tbody tr:last-child td {
   overflow-y: hidden;
 }
 
+article pre.mermaid {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+article pre.mermaid svg {
+  display: block;
+  height: auto !important;
+  width: max-content !important;
+  max-width: none !important;
+}
+
 @media (max-width: 720px) {
   article > table {
     display: block;
