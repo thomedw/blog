@@ -47,17 +47,6 @@ My original pipeline was:
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"useMaxWidth": false, "nodeSpacing": 50, "rankSpacing": 70}}}%%
 flowchart TB
-  A["RTSP"] --> B["Decode"]
-  B --> C["Raw frames"]
-  C --> D["JPEG/WebP encode"]
-  D --> E["Fan-out"]
-  E --> F["Multipart MJPEG"]
-  F --> G["React <img>"]
-```
-
-```mermaid
-%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"useMaxWidth": false, "nodeSpacing": 50, "rankSpacing": 70}}}%%
-flowchart TB
   A["RTSP source"] --> B["GStreamer + OpenCV decode"]
   B --> C["Raw Mat frames"]
   C --> D["JPEG/WebP encoder"]
@@ -143,5 +132,3 @@ The exact numbers are tracked in this table template:
 
 Under a strict 2-week MVP constraint, MJPEG was the fastest way to ship.
 For production behavior, switching to WHIP/WHEP WebRTC was the key step to cut latency and bandwidth while keeping architecture manageable.
-
-In a follow-up post, I will focus on increasing output resolution and the quality/performance trade-offs there.
