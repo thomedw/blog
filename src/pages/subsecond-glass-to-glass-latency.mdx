@@ -29,71 +29,40 @@ All components are connected over Tailscale. The capture side is behind a subnet
 - Server to source network ping: about `84ms`
 - Client to server ping: `1ms`
 
-```text
-                          (Tailscale Overlay Network)
-
-+-------------------+                                   +----------------------+
-| Client Device     | <-------- encrypted mesh -------> | Application Server   |
-| (browser player)  |                                   | (on-prem)            |
-+-------------------+                                   +----------+-----------+
-                                                                 |
-                                                                 | Tailscale
-                                                                 v
-                                                      +----------+-----------+
-                                                      | Edge PC / Gateway    |
-                                                      | advertises subnet    |
-                                                      | 192.168.1.0/24       |
-                                                      +----------+-----------+
-                                                                 |
-                                                                 | LAN
-                                                                 v
-                                                      +----------+-----------+
-                                                      | IP Cameras           |
-                                                      +----------+-----------+
-                                                                 |
-                                                                 | remote uplink
-                                                                 v
-                                                             Starlink
-
-Latency context used in this post:
-- Client <-> Server ping: ~1ms
-- Server <-> source network ping: ~84ms
+```mermaid
+flowchart LR
+  CAM["IP Cameras"] -->|LAN| GATE["Edge PC / Subnet Gateway<br/>advertises 192.168.1.0/24"]
+  GATE <--> |Tailscale (~84 ms ping)| SRV["Application Server (on-prem)"]
+  SRV <--> |Tailscale (~1 ms ping)| CLI["Client Device (Browser)"]
+  GATE --- SAT["Starlink Uplink"]
 ```
 
 ## Legacy Architecture (MVP)
 
 My original pipeline was:
 
-`RTSP -> OpenCV (via GStreamer) -> Mat -> JPEG/WebP encode -> fan out -> multipart/x-mixed-replace -> React <img>`
+```mermaid
+flowchart LR
+  A["RTSP source"] --> B["GStreamer + OpenCV decode"]
+  B --> C["Raw Mat frames"]
+  C --> D["JPEG/WebP encoder"]
+  D --> E["Fan-out service"]
+  E --> F["multipart/x-mixed-replace stream"]
+  F --> G["React image renderer"]
+```
 
-```text
-LEGACY (MJPEG over HTTP)
-
-RTSP source
-    |
-    v
-+---------------------------+
-| GStreamer + OpenCV decode |
-| into raw Mat frames       |
-+---------------------------+
-    |
-    v
-+---------------------------+
-| JPEG/WebP encoder         |
-| (continuous re-encode)    |
-+---------------------------+
-    |
-    v
-+---------------------------+
-| In-process fan-out        |
-+---------------------------+
-    |
-    +--> Client A: multipart/x-mixed-replace --> <img>
-    +--> Client B: multipart/x-mixed-replace --> <img>
-    +--> Client C: multipart/x-mixed-replace --> <img>
-
-Key characteristic:
-- HTTP image streaming path with repeated encode + per-client delivery overhead.
+```mermaid
+flowchart TB
+  A["RTSP source"] --> B["GStreamer + OpenCV decode"]
+  B --> C["Raw Mat frames"]
+  C --> D["JPEG/WebP encoder"]
+  D --> E["In-process fan-out"]
+  E --> C1["Client A"]
+  E --> C2["Client B"]
+  E --> C3["Client C"]
+  C1 --> R1["HTTP multipart image rendering"]
+  C2 --> R2["HTTP multipart image rendering"]
+  C3 --> R3["HTTP multipart image rendering"]
 ```
 
 This path was easy to implement, but it introduced avoidable latency and bandwidth overhead:
@@ -106,44 +75,30 @@ This path was easy to implement, but it introduced avoidable latency and bandwid
 
 I migrated video delivery to WebRTC with WHIP/WHEP:
 
-`RTSP -> GStreamer ingest -> H264 access units -> WHIP publisher -> SRS -> WHEP -> React WebRTC <video>`
+```mermaid
+flowchart LR
+  A["RTSP source"] --> B["GStreamer ingest"]
+  B --> C["H264 access units"]
+  C --> D["WHIP publisher"]
+  D --> E["SRS (SFU/media server)"]
+  E --> F["WHEP playback"]
+  F --> G["Browser WebRTC video renderer"]
+```
 
-```text
-CURRENT (WebRTC via WHIP/WHEP)
+```mermaid
+flowchart TB
+  subgraph VP["Video path"]
+    A["RTSP source"] --> B["GStreamer ingest + H264 prep"]
+    B --> C["Backend WHIP publisher"]
+    C -->|WHIP| D["SRS (SFU/media server)"]
+    D -->|WHEP| E["Browser WebRTC video element"]
+  end
 
-Video path
-----------
-RTSP source
-    |
-    v
-+-------------------------------+
-| GStreamer ingest              |
-| normalize / prepare H264 AUs  |
-+-------------------------------+
-    |
-    v
-+-------------------------------+        HTTP(S) WHIP
-| Backend WHIP publisher        | ----------------------------+
-+-------------------------------+                             |
-                                                             v
-                                                   +---------+---------+
-                                                   | SRS (SFU/media)   |
-                                                   +---------+---------+
-                                                             |
-                                                HTTP(S) WHEP |
-                                                             v
-                                                   +---------+---------+
-                                                   | Browser WebRTC     |
-                                                   | <video> renderer   |
-                                                   +--------------------+
+  subgraph OP["Overlay side channel"]
+    O1["Backend tracking/overlay stream (NDJSON)"] --> O2["Browser canvas overlay"]
+  end
 
-Overlay path (side channel)
----------------------------
-Backend tracking/overlay stream (NDJSON) ---> Browser canvas overlay
-
-Fallback path
--------------
-Optional flags can still force legacy MJPEG rendering in the UI.
+  FB["Optional URL flags"] --> M["Legacy MJPEG fallback path"]
 ```
 
 Short terminology:
