@@ -81,17 +81,6 @@ This path was easy to implement, but it introduced avoidable latency and bandwid
 I migrated video delivery to WebRTC with WHIP/WHEP:
 
 ```mermaid
-%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"useMaxWidth": false, "nodeSpacing": 55, "rankSpacing": 75}}}%%
-flowchart TB
-  A["RTSP"] --> B["Ingest"]
-  B --> C["H264 access units"]
-  C --> D["WHIP publisher"]
-  D --> E["SRS SFU"]
-  E --> F["WHEP playback"]
-  F --> G["Browser WebRTC"]
-```
-
-```mermaid
 %%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"useMaxWidth": false, "nodeSpacing": 60, "rankSpacing": 80}}}%%
 flowchart TB
   subgraph VP["Video path"]
