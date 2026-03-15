@@ -84,12 +84,6 @@ flowchart TB
     C -->|WHIP| D["SRS SFU"]
     D -->|WHEP| E["Browser video"]
   end
-
-  subgraph OP["Overlay side channel"]
-    O1["Overlay NDJSON"] --> O2["Canvas overlay"]
-  end
-
-  E -. overlays .-> O2
 ```
 
 Short terminology:
@@ -102,10 +96,6 @@ Short terminology:
 
 1. **Backend** publishes PTZ and panorama streams to SRS via persistent WHIP sessions.
 2. **Frontend** uses WHEP endpoints for PTZ and panorama playback.
-3. **Overlay data** is streamed separately as NDJSON and drawn on canvas over the video.
-
-One important nuance: this is not "zero transcoding everywhere".
-For PTZ, H264 can often be passed through with minimal processing, but some paths can still transcode depending on codec and configuration.
 
 ## Why Latency and Bandwidth Improved
 
