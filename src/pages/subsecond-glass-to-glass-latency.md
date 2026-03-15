@@ -37,7 +37,7 @@ flowchart TB
   SRV -->|Tailscale ~84 ms| GATE
   SRV -->|Tailscale ~1 ms| CLI["Client Device (Browser)"]
   CLI -->|Tailscale ~1 ms| SRV
-  GATE --- SAT["Starlink uplink"]
+  SRV --- WAN["Starlink (WAN uplink)"]
 ```
 
 ## Legacy Architecture (MVP)
