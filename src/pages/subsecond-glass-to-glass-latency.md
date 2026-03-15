@@ -105,7 +105,6 @@ flowchart TB
     O1["Overlay NDJSON"] --> O2["Canvas overlay"]
   end
 
-  FB["URL flags"] --> M["MJPEG fallback"]
   E -. overlays .-> O2
 ```
 
@@ -120,7 +119,6 @@ Short terminology:
 1. **Backend** publishes PTZ and panorama streams to SRS via persistent WHIP sessions.
 2. **Frontend** uses WHEP endpoints for PTZ and panorama playback.
 3. **Overlay data** is streamed separately as NDJSON and drawn on canvas over the video.
-4. **Fallbacks** still exist: query flags can force MJPEG mode for PTZ and panorama.
 
 One important nuance: this is not "zero transcoding everywhere".
 For PTZ, H264 can often be passed through with minimal processing, but some paths can still transcode depending on codec and configuration.
@@ -143,18 +141,14 @@ I measured glass-to-glass latency by recording:
 2. `time.is` clock visible on the same client display.
 3. Frame-by-frame delta between those two timestamps.
 
-I monitored bandwidth using `chrome://webrtc-internals`.
-
-[TODO: Insert screenshot from chrome://webrtc-internals]
-
 ## Results
 
 The exact numbers are tracked in this table template:
 
-| Scenario | Pipeline | Bitrate | Glass-to-glass latency | Notes |
-|---|---|---|---|---|
-| Before migration | MJPEG (`multipart/x-mixed-replace`) | [TODO] | [TODO] | MVP architecture |
-| After migration | WHIP/WHEP WebRTC via SRS | [TODO] | [TODO] | Current architecture |
+| Scenario | Pipeline | Glass-to-glass latency | Notes |
+|---|---|---|---|
+| Before migration | MJPEG (`multipart/x-mixed-replace`) | [TODO] | MVP architecture |
+| After migration | WHIP/WHEP WebRTC via SRS | [TODO] | Current architecture |
 
 ## Closing
 
