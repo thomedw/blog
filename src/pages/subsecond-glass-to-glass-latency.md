@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/PostLayout.astro
 title: How I Achieved Subsecond Glass-to-Glass Latency
-description: After shipping a 2-week MJPEG MVP with >2s latency, I migrated my panorama and PTZ feeds to WHIP/WHEP WebRTC, cutting glass-to-glass latency to under 800ms.
+description: After shipping a 2-week MJPEG MVP with >2s latency, I migrated my panorama and PTZ feeds to WHIP/WHEP WebRTC, cutting glass-to-glass latency to 0.63–0.77s.
 author: Thomas Edwin Santosa
 date: 2026-03-15
 ---
@@ -46,7 +46,7 @@ flowchart TB
   CLI -->|Tailscale ~1 ms| SRV
 ```
 
-### Camera Configuration
+## Camera Configuration
 
 For latency-sensitive operation, the camera stream was configured with the following encoder profile:
 
@@ -100,7 +100,7 @@ Short terminology:
 
 - **WHIP**: protocol for publishing a WebRTC stream to a media server over HTTP.
 - **WHEP**: protocol for playing a WebRTC stream from a media server over HTTP.
-- **SRS**: media server/SFU that sits between publisher and viewers.
+- **SRS**<sup id="cite-2"><a href="#ref-2" aria-label="Jump to reference 2">[2]</a></sup>: media server/SFU that sits between publisher and viewers.
 
 ## Implementation Notes
 
@@ -122,19 +122,22 @@ This reduced backend CPU load in my deployment and brought observed client laten
 I measured glass-to-glass latency by recording:
 
 1. Camera OSD timestamp visible on stream output.
-2. `time.is` clock visible on the same client display.
+2. `time.is`<sup id="cite-1"><a href="#ref-1" aria-label="Jump to reference 1">[1]</a></sup> clock visible on the same client display.
 3. Frame-by-frame delta between those two timestamps.
 
 ## Results
 
-The exact numbers are tracked in this table template:
-
 | Scenario | Pipeline | Glass-to-glass latency | Notes |
 |---|---|---|---|
 | Before migration | MJPEG (`multipart/x-mixed-replace`) | >2s | MVP architecture |
-| After migration | WHIP/WHEP WebRTC via SRS | 0.63-0.77s | Current architecture |
+| After migration | WHIP/WHEP WebRTC via SRS | 0.63–0.77s | Current architecture |
 
 ## Closing
 
 Under a strict 2-week MVP constraint, MJPEG was the fastest way to ship.
 For production behavior, switching to WHIP/WHEP WebRTC was the key step to cut latency and bandwidth while keeping architecture manageable.
+
+## References
+
+1. <span id="ref-1"></span>[time.is](https://time.is) — web-based reference clock synchronized via NTP. [↩](#cite-1)
+2. <span id="ref-2"></span>[SRS (Simple Realtime Server)](https://ossrs.io) — open-source, self-hosted media server / SFU. [↩](#cite-2)
