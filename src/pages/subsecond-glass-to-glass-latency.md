@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/PostLayout.astro
 title: How I Achieved Subsecond Glass-to-Glass Latency
-description: Migrating my live panorama and PTZ feeds from MJPEG to WHIP/WHEP WebRTC under a tight 2-week MVP timeline.
+description: After shipping a 2-week MJPEG MVP with >2s latency, I migrated my panorama and PTZ feeds to WHIP/WHEP WebRTC, cutting glass-to-glass latency to under 800ms.
 author: Thomas Edwin Santosa
 date: 2026-03-15
 ---
