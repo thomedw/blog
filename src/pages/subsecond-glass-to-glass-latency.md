@@ -46,6 +46,16 @@ flowchart TB
   CLI -->|Tailscale ~1 ms| SRV
 ```
 
+### Camera Configuration
+
+For latency-sensitive operation, the camera stream was configured with the following encoder profile:
+
+- Resolution: `2880x1620`
+- FPS: `7`
+- Encoding: `H.264`
+- I-frame interval: `50`
+- Max bitrate: `1024 kbps (variable)`
+
 ## Legacy Architecture (MVP)
 
 My original pipeline was:
