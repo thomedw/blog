@@ -132,7 +132,7 @@ The exact numbers are tracked in this table template:
 | Scenario | Pipeline | Glass-to-glass latency | Notes |
 |---|---|---|---|
 | Before migration | MJPEG (`multipart/x-mixed-replace`) | >2s | MVP architecture |
-| After migration | WHIP/WHEP WebRTC via SRS | ~800ms | Current architecture |
+| After migration | WHIP/WHEP WebRTC via SRS | 0.63-0.77s | Current architecture |
 
 ## Closing
 
