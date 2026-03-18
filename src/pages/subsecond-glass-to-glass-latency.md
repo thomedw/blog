@@ -140,4 +140,4 @@ For production behavior, switching to WHIP/WHEP WebRTC was the key step to cut l
 ## References
 
 1. <span id="ref-1"></span>[time.is](https://time.is) — web-based reference clock synchronized via NTP. [↩](#cite-1)
-2. <span id="ref-2"></span>[SRS (Simple Realtime Server)](https://ossrs.io) — open-source, self-hosted media server / SFU. [↩](#cite-2)
+2. <span id="ref-2"></span>[SRS (Simple Realtime Server)](https://github.com/ossrs/srs) — open-source, self-hosted media server / SFU. [↩](#cite-2)
