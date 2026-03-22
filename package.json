@@ -19,7 +19,7 @@
     "test:unit": "playwright test -c playwright.unit.config.ts"
   },
   "dependencies": {
-    "@astrojs/mdx": "^4.0.8",
+    "@astrojs/mdx": "^5.0.2",
     "@astrojs/react": "^4.4.2",
     "@astrojs/sitemap": "^3.7.1",
     "astro": "^5.13.5",
